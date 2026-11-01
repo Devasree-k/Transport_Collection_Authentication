@@ -1,21 +1,19 @@
-
+import asyncio
 import logging
 import smtplib
-import asyncio
-
 from email.message import EmailMessage
 from email.utils import formatdate
 
 from app.core.config import (
-    EMAIL_SENDER,
-    EMAIL_PASSWORD,
     ADMIN_EMAIL,
+    EMAIL_PASSWORD,
+    EMAIL_SENDER,
 )
 
 logger = logging.getLogger(__name__)
 
-class EmailService:
 
+class EmailService:
     def send_email(self, subject: str, body: str) -> bool:
 
         if not EMAIL_SENDER or not EMAIL_PASSWORD or not ADMIN_EMAIL:
@@ -32,20 +30,21 @@ class EmailService:
 
             message.set_content(body)
 
-            with smtplib.SMTP_SSL( "smtp.gmail.com",465,timeout=15) as smtp:
-                
+            with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=15) as smtp:
                 smtp.login(EMAIL_SENDER, EMAIL_PASSWORD)
                 smtp.send_message(message)
             logger.info("Admin notification email sent successfully")
 
             return True
 
-        except (smtplib.SMTPException, OSError):
+        except smtplib.SMTPException, OSError:
             logger.exception("Failed to send admin notification email")
             return False
 
     # Notification 1: New driver registered
-    def send_driver_notification(self, driver_name: str, phone: str | None, license_number: str | None) -> bool:
+    def send_driver_notification(
+        self, driver_name: str, phone: str | None, license_number: str | None
+    ) -> bool:
         subject = "New Driver Registered - Transport Collection System"
 
         body = f"""
@@ -68,10 +67,9 @@ class EmailService:
 
         return self.send_email(subject, body)
 
-
-    async def send_driver_notification_async(self, driver_name: str, 
-                phone: str | None,
-                license_number: str | None) -> bool:  
+    async def send_driver_notification_async(
+        self, driver_name: str, phone: str | None, license_number: str | None
+    ) -> bool:
 
         return await asyncio.to_thread(
             self.send_driver_notification,
@@ -79,5 +77,3 @@ class EmailService:
             phone,
             license_number,
         )
-        
-

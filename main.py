@@ -1,24 +1,20 @@
-
 import logging
-from contextlib import asynccontextmanager
 from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
 from app.api.routers.auth_router import router as auth_router
 from app.api.routers.driver_router import router as driver_router
+from app.api.routers.health_router import router as health_router
+from app.api.routers.payment_router import router as payment_router
+from app.api.routers.report_router import router as report_router
 from app.api.routers.transport_collection_router import (
     router as collection_router,
 )
-from app.api.routers.report_router import router as report_router
-from app.api.routers.payment_router import router as payment_router
-
-
 from app.core.logging_config import configure_logging
 from app.database.connection import engine
 from app.middleware.observability import RequestLoggingMiddleware
-from app.api.routers.health_router import router as health_router
-
 
 # Configure logging
 configure_logging()
@@ -69,6 +65,4 @@ app.include_router(payment_router)
 # Home endpoint
 @app.get("/")
 async def home() -> dict[str, str]:
-    return {
-        "message": "Transport Collection System"
-    }
+    return {"message": "Transport Collection System"}

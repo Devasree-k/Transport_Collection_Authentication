@@ -19,10 +19,7 @@ async def create_admin() -> None:
 
     async with SessionLocal() as db:
         existing = await db.scalar(
-            select(User).where(
-                (User.username == username)
-                | (User.email == email)
-            )
+            select(User).where((User.username == username) | (User.email == email))
         )
 
         if existing is not None:

@@ -1,19 +1,17 @@
 from fastapi import APIRouter, Depends, status
+
+from app.api.dependencies.auth_dependencies import require_roles
+from app.api.dependencies.service_dependencies import get_driver_service
 from app.schemas.driver_schema import (
     DriverCreate,
+    DriverPatch,
     DriverResponse,
     DriverUpdate,
-    DriverPatch,
     DriverWithCollectionsResponse,
 )
 from app.services.driver_service import DriverService
 
-from app.api.dependencies.service_dependencies import get_driver_service
-
-
-from app.api.dependencies.auth_dependencies import require_roles
-
-router = APIRouter( 
+router = APIRouter(
     prefix="/api/drivers",
     tags=["Drivers"],
 )
@@ -23,36 +21,33 @@ router = APIRouter(
     "/",
     response_model=DriverResponse,
     status_code=status.HTTP_201_CREATED,
-    dependencies=[
-            Depends(require_roles("admin"))
-        ],
+    dependencies=[Depends(require_roles("admin"))],
 )
 async def add_driver(
     data: DriverCreate,
     service: DriverService = Depends(get_driver_service),
-)->DriverResponse:
+) -> DriverResponse:
     return await service.create_driver(data)
 
 
-@router.get("/", 
-            response_model=list[DriverResponse],
-            dependencies=[
-                Depends(require_roles("admin","driver"))
-            ],
-            )
+@router.get(
+    "/",
+    response_model=list[DriverResponse],
+    dependencies=[Depends(require_roles("admin", "driver"))],
+)
 async def list_drivers(
-    page: int=1,
-    limit : int=10, 
+    page: int = 1,
+    limit: int = 10,
     service: DriverService = Depends(get_driver_service),
-)->list[DriverResponse]:
+) -> list[DriverResponse]:
     return await service.get_drivers(page=page, limit=limit)
 
 
-# router to get driver with collection 
+# router to get driver with collection
 @router.get(
     "/{driver_id}/collections",
     response_model=DriverWithCollectionsResponse,
-    dependencies=[Depends(require_roles("admin","driver"))]
+    dependencies=[Depends(require_roles("admin", "driver"))],
 )
 async def read_driver_with_collections(
     driver_id: int,
@@ -61,11 +56,11 @@ async def read_driver_with_collections(
     return await service.get_driver_with_collection(driver_id)
 
 
-# router to get driver with id 
+# router to get driver with id
 @router.get(
     "/{driver_id}",
     response_model=DriverResponse,
-    dependencies=[Depends(require_roles("admin","driver"))]
+    dependencies=[Depends(require_roles("admin", "driver"))],
 )
 async def read_driver(
     driver_id: int,
@@ -74,25 +69,26 @@ async def read_driver(
     return await service.get_driver(driver_id)
 
 
-#must specify all the fields
-@router.put("/{driver_id}", 
-            response_model=DriverResponse,
-            dependencies=[Depends(require_roles("admin"))]
-            )
+# must specify all the fields
+@router.put(
+    "/{driver_id}",
+    response_model=DriverResponse,
+    dependencies=[Depends(require_roles("admin"))],
+)
 async def replace_driver(
     driver_id: int,
     data: DriverUpdate,
     service: DriverService = Depends(get_driver_service),
 ) -> DriverResponse:
-    return await service.update_driver(
-        driver_id, data.model_dump()
-    )
+    return await service.update_driver(driver_id, data.model_dump())
+
 
 # Can update only the required fields
-@router.patch("/{driver_id}", 
-        response_model=DriverResponse, 
-        dependencies=[Depends(require_roles("admin"))]
-        )
+@router.patch(
+    "/{driver_id}",
+    response_model=DriverResponse,
+    dependencies=[Depends(require_roles("admin"))],
+)
 async def patch_driver(
     driver_id: int,
     data: DriverPatch,
@@ -104,18 +100,11 @@ async def patch_driver(
     )
 
 
-@router.delete(
-    "/{driver_id}",
-    dependencies=[Depends(require_roles("admin"))]
-    
-)
+@router.delete("/{driver_id}", dependencies=[Depends(require_roles("admin"))])
 async def remove_driver(
     driver_id: int,
     service: DriverService = Depends(get_driver_service),
 ):
     await service.delete_driver(driver_id)
 
-    return {
-        "message" : "Driver deleted successfully",
-        "driver_id":  driver_id
-    }   
+    return {"message": "Driver deleted successfully", "driver_id": driver_id}

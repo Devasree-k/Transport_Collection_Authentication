@@ -1,6 +1,8 @@
-from pydantic import BaseModel, ConfigDict, Field
-from decimal import Decimal
 from datetime import date
+from decimal import Decimal
+
+from pydantic import BaseModel, ConfigDict, Field
+
 
 class DriverCreate(BaseModel):
     name: str = Field(min_length=1, max_length=100)
@@ -9,6 +11,7 @@ class DriverCreate(BaseModel):
     joined_date: date
     license_number: str = Field(min_length=1, max_length=16)
 
+
 class DriverUpdate(BaseModel):
     name: str = Field(min_length=1, max_length=100)
     phone: str | None = Field(default=None, max_length=10)
@@ -16,14 +19,13 @@ class DriverUpdate(BaseModel):
     joined_date: date
     license_number: str = Field(min_length=1, max_length=16)
 
+
 class DriverPatch(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=100)
     phone: str | None = Field(default=None, max_length=20)
     dob: date | None = None
     joined_date: date | None = None
-    license_number: str | None = Field(
-        default=None, min_length=1, max_length=30
-    )
+    license_number: str | None = Field(default=None, min_length=1, max_length=30)
 
 
 class DriverResponse(BaseModel):

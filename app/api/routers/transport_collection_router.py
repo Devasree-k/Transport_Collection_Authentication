@@ -1,22 +1,18 @@
+from datetime import date
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Query, status
 
-from app.api.dependencies.database import get_database
+from app.api.dependencies.auth_dependencies import require_roles
+from app.api.dependencies.service_dependencies import get_collection_service
 from app.schemas.transport_collection_schema import (
     CollectionCreate,
-    CollectionUpdate,
+    CollectionListResponse,
     CollectionResponse,
-    CollectionListResponse
+    CollectionUpdate,
 )
 from app.services.transport_collection_service import (
     TransportCollectionService,
 )
-from app.api.dependencies.service_dependencies import get_collection_service
-
-from app.api.dependencies.auth_dependencies import require_roles
-
-from datetime import date
-from fastapi import Query
 
 router = APIRouter(
     prefix="/api/collections",
@@ -28,13 +24,11 @@ router = APIRouter(
     "/",
     response_model=CollectionResponse,
     status_code=status.HTTP_201_CREATED,
-    dependencies=[Depends(require_roles("admin","driver"))],
+    dependencies=[Depends(require_roles("admin", "driver"))],
 )
 async def add_collection(
     data: CollectionCreate,
-    service: TransportCollectionService = Depends(
-        get_collection_service
-    ),
+    service: TransportCollectionService = Depends(get_collection_service),
 ):
     return await service.create_collection(data)
 
@@ -50,9 +44,7 @@ async def list_collections(
     driver_id: int | None = Query(None, gt=0),
     start_date: date | None = None,
     end_date: date | None = None,
-    service: TransportCollectionService = Depends(
-        get_collection_service
-    ),
+    service: TransportCollectionService = Depends(get_collection_service),
 ) -> CollectionListResponse:
 
     return await service.get_collections(
@@ -64,18 +56,14 @@ async def list_collections(
     )
 
 
-
-
 @router.get(
     "/{collection_id}",
     response_model=CollectionResponse,
-    dependencies=[Depends(require_roles("admin","driver"))],
+    dependencies=[Depends(require_roles("admin", "driver"))],
 )
 async def read_collection(
     collection_id: int,
-    service: TransportCollectionService = Depends(
-        get_collection_service
-    ),
+    service: TransportCollectionService = Depends(get_collection_service),
 ):
     return await service.get_collection(collection_id)
 
@@ -83,15 +71,12 @@ async def read_collection(
 @router.patch(
     "/{collection_id}",
     response_model=CollectionResponse,
-    dependencies=[Depends(require_roles("admin","driver"))],
-
+    dependencies=[Depends(require_roles("admin", "driver"))],
 )
 async def edit_collection(
     collection_id: int,
     data: CollectionUpdate,
-    service: TransportCollectionService = Depends(
-        get_collection_service
-    ),
+    service: TransportCollectionService = Depends(get_collection_service),
 ):
     return await service.update_collection(
         collection_id,
@@ -99,13 +84,12 @@ async def edit_collection(
     )
 
 
-@router.delete("/{collection_id}",
-                dependencies=[Depends(require_roles("driver"))],
+@router.delete(
+    "/{collection_id}",
+    dependencies=[Depends(require_roles("driver"))],
 )
 async def remove_collection(
     collection_id: int,
-    service: TransportCollectionService = Depends(
-        get_collection_service
-    ),
+    service: TransportCollectionService = Depends(get_collection_service),
 ):
     return await service.delete_collection(collection_id)

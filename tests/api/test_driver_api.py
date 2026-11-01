@@ -4,9 +4,9 @@ from unittest.mock import AsyncMock
 import pytest
 from httpx import ASGITransport, AsyncClient
 
-from main import app
 from app.api.dependencies.auth_dependencies import get_current_user
 from app.api.dependencies.service_dependencies import get_driver_service
+from main import app
 
 
 class FakeUser:
@@ -48,7 +48,6 @@ async def test_list_drivers_api():
             transport=transport,
             base_url="http://test",
         ) as client:
-
             response = await client.get("/api/drivers/")
 
         assert response.status_code == 200
@@ -96,7 +95,6 @@ async def test_create_driver_forbidden_for_driver_role():
             transport=transport,
             base_url="http://test",
         ) as client:
-
             response = await client.post(
                 "/api/drivers/",
                 json=payload,

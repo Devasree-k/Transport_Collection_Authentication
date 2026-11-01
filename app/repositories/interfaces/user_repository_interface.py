@@ -4,7 +4,6 @@ from app.models.user_model import User
 
 
 class UserRepositoryInterface(ABC):
-
     @abstractmethod
     async def get_by_id(self, user_id: int) -> User | None:
         pass

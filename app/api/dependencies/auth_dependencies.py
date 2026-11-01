@@ -1,20 +1,18 @@
 import jwt
-
 from fastapi import Depends, HTTPException, status
-from fastapi.security import HTTPBearer,HTTPAuthorizationCredentials
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.security import decode_token
 from app.api.dependencies.database import get_database
+from app.core.security import decode_token
 from app.models.user_model import User
 from app.repositories.implementations.user_repository import UserRepository
-
 
 bearer_scheme = HTTPBearer()
 
 
 async def get_current_user(
-    credentials:HTTPAuthorizationCredentials = Depends(bearer_scheme),
+    credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme),
     db: AsyncSession = Depends(get_database),
 ) -> User:
     credentials_exception = HTTPException(
@@ -32,8 +30,8 @@ async def get_current_user(
             raise credentials_exception
 
         user_id = int(payload["sub"])
-    except (jwt.InvalidTokenError, KeyError, TypeError, ValueError):
-        raise credentials_exception
+    except (jwt.InvalidTokenError, KeyError, TypeError, ValueError) as error:
+        raise credentials_exception from error
 
     user = await UserRepository(db).get_by_id(user_id)
 
@@ -55,4 +53,3 @@ def require_roles(*allowed_roles: str):
         return current_user
 
     return role_checker
-

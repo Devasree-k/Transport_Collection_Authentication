@@ -1,40 +1,32 @@
+import math
+from datetime import date
+
 from fastapi import HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.transport_collection_model import TransportCollection
-from app.repositories.implementations.transport_collection_repository import (
-    TransportCollectionRepository,
+from app.repositories.interfaces.transport_collection_repository_interface import (
+    TransportCollectionRepositoryInterface,
 )
-
-from app.repositories.interfaces.transport_collection_repository_interface import TransportCollectionRepositoryInterface
-
-import math
-from datetime import date
-
 from app.schemas.transport_collection_schema import CollectionCreate
 
 
-
 class TransportCollectionService:
-
-    def __init__(self, db: AsyncSession, collection_repository :TransportCollectionRepositoryInterface):
+    def __init__(
+        self,
+        db: AsyncSession,
+        collection_repository: TransportCollectionRepositoryInterface,
+    ):
         self.db = db
         self.repository = collection_repository
 
-
-    #  Calculate totals 
+    #  Calculate totals
     def calculate_totals(self, data: dict) -> dict:
-        total_trips = (
-            data["morning_trips"] + data["evening_trips"]
-        )
+        total_trips = data["morning_trips"] + data["evening_trips"]
 
-        total_collection = (
-            data["morning_collection"] + data["evening_collection"]
-        )
+        total_collection = data["morning_collection"] + data["evening_collection"]
 
-        total_expense = (
-            data["fuel_expense"] + data["other_expense"]
-        )
+        total_expense = data["fuel_expense"] + data["other_expense"]
 
         return {
             "total_trips": total_trips,
@@ -55,13 +47,11 @@ class TransportCollectionService:
 
         return collection
 
-#create a collection 
+    # create a collection
     async def create_collection(self, data: CollectionCreate) -> TransportCollection:
         values = data.model_dump()
 
-        driver = await self.repository.get_driver(
-            values["driver_id"]
-        )
+        driver = await self.repository.get_driver(values["driver_id"])
 
         if driver is None:
             raise HTTPException(
@@ -128,7 +118,6 @@ class TransportCollectionService:
             },
         }
 
-
     async def update_collection(
         self,
         collection_id: int,
@@ -150,9 +139,7 @@ class TransportCollectionService:
 
         values.update(changes)
 
-        driver = await self.repository.get_driver(
-            values["driver_id"]
-        )
+        driver = await self.repository.get_driver(values["driver_id"])
 
         if driver is None:
             raise HTTPException(
@@ -177,8 +164,7 @@ class TransportCollectionService:
             await self.db.rollback()
             raise
 
-
-    # delete collection 
+    # delete collection
     async def delete_collection(self, collection_id: int) -> dict:
         collection = await self.get_collection(collection_id)
 

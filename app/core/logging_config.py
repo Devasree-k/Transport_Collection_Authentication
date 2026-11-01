@@ -20,9 +20,7 @@ def configure_logging() -> None:
     root_logger = logging.getLogger()
 
     # Set log level
-    root_logger.setLevel(
-        getattr(logging, LOG_LEVEL.upper(), logging.INFO)
-    )
+    root_logger.setLevel(getattr(logging, LOG_LEVEL.upper(), logging.INFO))
 
     # Remove existing handlers
     for handler in root_logger.handlers[:]:
@@ -34,18 +32,14 @@ def configure_logging() -> None:
         filename=log_directory / "application.log",
         maxBytes=5_000_000,
         backupCount=3,
-        encoding="utf-8"
+        encoding="utf-8",
     )
 
     file_handler.setFormatter(formatter)
-    file_handler.setLevel(
-        getattr(logging, LOG_LEVEL.upper(), logging.INFO)
-    )
+    file_handler.setLevel(getattr(logging, LOG_LEVEL.upper(), logging.INFO))
 
     # Add only file handler (no console handler)
     root_logger.addHandler(file_handler)
 
     # Prevent propagation to parent loggers
     root_logger.propagate = False
-
-

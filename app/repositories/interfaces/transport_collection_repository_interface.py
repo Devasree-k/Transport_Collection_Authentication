@@ -4,21 +4,18 @@ from app.models.transport_collection_model import TransportCollection
 
 
 class TransportCollectionRepositoryInterface(ABC):
-
     @abstractmethod
-    async def create(
-        self, collection: TransportCollection
-    ) -> TransportCollection:
+    async def create(self, collection: TransportCollection) -> TransportCollection:
         pass
 
     @abstractmethod
-    async def get_all(self, skip: int=0, limit: int=10) -> list[TransportCollection]:
+    async def get_all(
+        self, skip: int = 0, limit: int = 10
+    ) -> list[TransportCollection]:
         pass
 
     @abstractmethod
-    async def get_by_id(
-        self, collection_id: int
-    ) -> TransportCollection | None:
+    async def get_by_id(self, collection_id: int) -> TransportCollection | None:
         pass
 
     @abstractmethod

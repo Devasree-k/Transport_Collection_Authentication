@@ -1,5 +1,7 @@
 from abc import ABC, abstractmethod
+
 from app.models.refresh_token_model import RefreshToken
+
 
 class RefreshTokenRepositoryInterface(ABC):
     @abstractmethod

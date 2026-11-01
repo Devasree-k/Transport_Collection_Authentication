@@ -1,9 +1,7 @@
 from collections.abc import AsyncGenerator
 
 import pytest_asyncio
-
 from httpx import ASGITransport, AsyncClient
-
 from sqlalchemy.ext.asyncio import (
     AsyncSession,
     async_sessionmaker,
@@ -11,22 +9,11 @@ from sqlalchemy.ext.asyncio import (
 )
 from sqlalchemy.pool import StaticPool
 
-from main import app
-
-from app.database.base import Base
 from app.api.dependencies.database import get_database
+from app.database.base import Base
 
 # Import all models so SQLAlchemy registers their tables.
-from app.models.driver_model import Driver
-from app.models.transport_collection_model import TransportCollection
-
-import pytest_asyncio
-
-from httpx import ASGITransport, AsyncClient
-
 from main import app
-from app.api.dependencies.database import get_database
-
 
 TEST_DATABASE_URL = "sqlite+aiosqlite:///:memory:"
 
@@ -45,7 +32,7 @@ TestingSessionLocal = async_sessionmaker(
 
 
 @pytest_asyncio.fixture
-async def db_session() -> AsyncGenerator[AsyncSession, None]:
+async def db_session() -> AsyncGenerator[AsyncSession]:
 
     async with test_engine.begin() as connection:
         await connection.run_sync(Base.metadata.create_all)
@@ -69,14 +56,12 @@ async def client(db_session):
 
     app.dependency_overrides[get_database] = override_get_db
 
+    transport = ASGITransport(app=app)  # to make connection with fastapi and test code
 
-    transport = ASGITransport(app=app)   # to make connection with fastapi and test code 
-
-    async with AsyncClient(    # asynchronous HTTP client provided by HTTPX.
+    async with AsyncClient(  # asynchronous HTTP client provided by HTTPX.
         transport=transport,
         base_url="http://test",
     ) as test_client:
-
         yield test_client
 
         app.dependency_overrides.clear()

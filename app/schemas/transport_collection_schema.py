@@ -1,7 +1,10 @@
 from datetime import date
 from decimal import Decimal
+
 from pydantic import BaseModel, ConfigDict, Field
+
 from app.schemas.driver_schema import DriverResponse
+
 
 class CollectionFields(BaseModel):
     driver_id: int = Field(gt=0)
@@ -13,6 +16,7 @@ class CollectionFields(BaseModel):
     evening_collection: Decimal = Field(ge=0)
     fuel_expense: Decimal = Field(ge=0)
     other_expense: Decimal = Field(ge=0)
+
 
 class CollectionCreate(BaseModel):
     driver_id: int = Field(gt=0)
@@ -36,6 +40,7 @@ class CollectionUpdate(BaseModel):
     evening_collection: Decimal | None = Field(default=None, ge=0)
     fuel_expense: Decimal | None = Field(default=None, ge=0)
     other_expense: Decimal | None = Field(default=None, ge=0)
+
 
 class CollectionResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)

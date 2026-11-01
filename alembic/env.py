@@ -6,15 +6,8 @@ from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from alembic import context
-
-
-
-from app.database.base import Base
 from app.core.config import DATABASE_URL
-from app.models.driver_model import Driver
-from app.models.transport_collection_model import TransportCollection
-from app.models.user_model import User
-
+from app.database.base import Base
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
@@ -37,8 +30,11 @@ target_metadata = Base.metadata
 # ... etc.
 
 
-config.set_main_option("sqlalchemy.url",
-                       DATABASE_URL.render_as_string(hide_password=False).replace("%","%%"))
+config.set_main_option(
+    "sqlalchemy.url",
+    DATABASE_URL.render_as_string(hide_password=False).replace("%", "%%"),
+)
+
 
 def run_migrations_offline() -> None:
     """Run migrations in 'offline' mode.
