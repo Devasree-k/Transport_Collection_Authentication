@@ -383,23 +383,3 @@ Example error response format:
   "status_code": 404
 }
 ```
-
-## Important review notes and known limitations
-
-These are follow-up items identified during source inspection, not claims that they are already fixed:
-
-- Restrict driver users to their own driver and collection records. The current role checks do not consistently enforce record ownership.
-- Review collection deletion permissions; the current route allows the `driver` role only.
-- Protect payment order creation and validate positive integer amounts.
-- Verify Razorpay payment signatures and implement webhooks before treating an order as paid.
-- Add transaction/concurrency protection to refresh-token rotation.
-- Add a database uniqueness constraint for usernames if usernames must be unique; the current user model visibly defines email uniqueness but not username uniqueness.
-- Normalize usernames and emails consistently before storing them, not only during lookup.
-- Add tests for expired, revoked, malformed, and rotated refresh tokens.
-- Add tests for invalid date ranges, pagination boundaries, duplicate drivers, and database failures.
-- Review the stored procedure and cascade behavior together to avoid accidental data loss.
-- Add rate limiting to login and registration endpoints.
-- Add CORS policy, trusted-host configuration, HTTPS deployment, and secure secret management as appropriate for the deployment environment.
-- Consider moving email delivery to a durable background worker if notifications must not be lost.
-
-'
