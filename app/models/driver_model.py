@@ -9,7 +9,7 @@ from app.database.base import Base
 # from app.models.transport_collection_model import TransportCollection
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
-    from app.models.driver_model import TransportCollection
+    from app.models.transport_collection_model import TransportCollection
 
 
 class Driver(Base):

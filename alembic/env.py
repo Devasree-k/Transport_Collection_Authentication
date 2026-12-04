@@ -9,6 +9,11 @@ from alembic import context
 from app.core.config import DATABASE_URL
 from app.database.base import Base
 
+from app.models.driver_model import Driver
+from app.models.transport_collection_model import TransportCollection
+from app.models.user_model import User
+from app.models.refresh_token_model import RefreshToken
+
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
 config = context.config
