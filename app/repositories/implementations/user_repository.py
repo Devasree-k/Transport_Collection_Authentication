@@ -32,7 +32,7 @@ class UserRepository(UserRepositoryInterface):
     # Get user by username
     async def get_by_username(self, username: str) -> User | None:
         try:
-            username = username.strip().lower()
+            username = username.strip()
             statement = select(User).where(User.username == username)
 
             return await self.db.scalar(statement)
